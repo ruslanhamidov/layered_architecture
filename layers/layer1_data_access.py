@@ -11,8 +11,10 @@ but does not decide whether the book is appropriate.
 ============================================================
 """
 
+from datetime import datetime_CAPI
 import json
 import os
+from textwrap import indent
 
 # Path to our JSON "database"
 DB_PATH = os.path.join(os.path.dirname(__file__), "../data/database.json")
@@ -34,8 +36,8 @@ def _read_database() -> dict:
         - Parse the file contents with json.load()
         - Return the resulting dictionary
     """
-    pass  # Remove this line when you implement the function
-
+    with open(DB_PATH, mode="r", encoding="UTF-8") as DB:
+        return json.load(DB)
 
 def _write_database(data: dict) -> None:
     """
@@ -48,8 +50,8 @@ def _write_database(data: dict) -> None:
         - Open the file at DB_PATH in write mode with encoding="utf-8"
         - Use json.dump() with indent=2 to write the data
     """
-    pass  # Remove this line when you implement the function
-
+    with open(DB_PATH, mode='w', encoding='UTF-8') as DB:
+        json.dump(data, DB, indent=2)
 
 # ─────────────────────────────────────────────
 # PUBLIC API
@@ -66,7 +68,8 @@ def get_all_entries() -> list:
         - Call _read_database() to get the full database dict
         - Return the value at key "entries"
     """
-    pass  # Remove this line when you implement the function
+    data = _read_database()
+    return data["entries"]
 
 
 def get_entry_by_id(entry_id: str) -> dict | None:
@@ -85,8 +88,11 @@ def get_entry_by_id(entry_id: str) -> dict | None:
           whose "id" key matches entry_id
         - Return the entry if found, or None if not found
     """
-    pass  # Remove this line when you implement the function
-
+    data = get_all_entries()
+    for entry in data:
+        if entry['id'] == entry_id:
+            return entry
+    return None
 
 def save_entry(entry: dict) -> dict:
     """
@@ -105,8 +111,10 @@ def save_entry(entry: dict) -> dict:
         - Call _write_database() with the updated database
         - Return the saved entry
     """
-    pass  # Remove this line when you implement the function
-
+    db = _read_database()
+    db['entries'].append(entry)
+    _write_database(db)
+    return entry
 
 def delete_entry(entry_id: str) -> bool:
     """
@@ -126,4 +134,10 @@ def delete_entry(entry_id: str) -> bool:
         - Otherwise update db["entries"] with the filtered list,
           call _write_database(), and return True
     """
-    pass  # Remove this line when you implement the function
+    db = _read_database()
+    filtered_db = [entry for entry in db["entries"] if entry["id"] != entry_id]
+    if len(filtered_db) == len(db['entries']):
+        return False
+    db["entries"] = filtered_db
+    _write_database(db)
+    return True
